@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>calculator</title>
+    <style>
+        body{
+            display: flex;
+            font-family: Arial;
+            height: 150vh;
+            justify-content:center ;
+            background: #8d886f;
+        }
+        .calculator{
+             background: white;
+             padding: 10px;
+             border-radius: 10px;
+             box-shadow:0 0 20px blue;
+             width: 330px;
+             
+         }
+         #display{
+          width: 100%;
+          height:auto;
+          font-size: 100%;
+          margin-bottom: 20px;
+          text-align: right;
+          padding: 5px;
+          border: 1px solid rgb(2, 24, 6);
+          border-radius: 10px;
+         }
+         .buttons button{
+          width: 40px;
+          height: 40px;
+          margin: 1px;
+          font-size: 15px;
+          cursor: pointer;
+         background: lightgreen;
+          border-radius: 5px;
+         }
+         .buttons button:hover{
+           background: rgb(212, 0, 255);
+         }
+
+         button .zero{
+       
+         }
+  
+        
+    </style>
+</head>
+<body>
+    <div class="calculator">
+      <input id="display" readonly>
+      <div id="preview" style="font-size:14px; color:gray; min-height:18px;"></div>
+      <div class="buttons">
+               <button class="gray" onclick="deleteLast('Del')">Del</button>
+        <button  onclick="press('0')">0</button><br>
+
+        <button onclick="press('1')">1</button>
+        <button onclick="press('2')">2</button>
+        <button onclick="press('3')">3</button>
+        <button onclick="press('+')" style="background: red;">+</button><br>
+
+        <button onclick="press('4')">4</button>
+        <button onclick="press('5')">5</button>
+        <button onclick="press('6')">6</button>
+        <button onclick="press('-')" style="background: yellow;">-</button><br>
+    
+        <button onclick="press('7')">7</button>
+        <button onclick="press('8')">8</button>
+        <button onclick="press('9')">9</button>
+        <button onclick="press('*')" style="background: red;">*</button><br>
+
+
+        <button onclick="press('.')">.</button>
+        <button onclick="calculate('=')">=</button>
+        <button onclick="press('/')" style="background: yellow;">/</button>
+        <button onclick="press('%')">%</button>
+        <button onclick="press('+/-')">+/-</button><br>
+       
+       
+        <button onclick="press('()')">()</button>
+        <button onclick="press('√')">√</button>
+        <button onclick="press('x!')">x!</button>
+        
+        <button onclick="press('sin')">sin</button>
+        <button onclick="press('cos')">cos</button><br>
+       
+        
+        <button onclick="press('tan')">tan</button>
+        <button onclick="press('DEG')">DEG</button>
+        <button onclick="press('log')">log</button>
+        <button onclick="press('RAD')">RAD</button>
+        <button onclick="press('INV')">INV</button><br>
+        
+        
+        <button onclick="press('In')">In</button>
+        <button onclick="press('e')">e</button>
+        <button onclick="press('∛')">∛</button>
+        <button onclick="press('⫪')">⫪</button>
+        <button onclick="press('^')">^</button><br>
+        
+
+        
+
+
+
+        <button onclick="clearDisplay()" style="width: 100px;background: green;">Clear</button>
+   </div>
+     </div>
+<script>
+const display = document.getElementById("display");
+let isDegree = true;
+
+
+
+
+/* ========= PRESS ========= */
+function press(value) {
+  switch (value) {
+
+    case '%':
+      display.value += '/100';
+      break;
+
+    case '+/-':
+      display.value = display.value.startsWith('-')
+        ? display.value.slice(1)
+        : '-' + display.value;
+      break;
+
+    case '()':
+      display.value += '(';
+      break;
+
+    case '√':
+      display.value += 'Math.sqrt(';
+      break;
+
+    case '∛':
+      display.value += 'Math.cbrt(';
+      break;
+
+    case 'x!':
+      display.value = factorial(display.value);
+      break;
+
+    case '^':
+      display.value += '**';
+      break;
+
+    case 'cos':
+      display.value += isDegree ? 'degCos(' : 'Math.cos(';
+      break;
+
+    case 'sin':
+      display.value += isDegree ? 'degSin(' : 'Math.sin(';
+      break;
+    case 'tan':
+      display.value += isDegree ? 'degTan(' : 'Math.tan(';
+      break;
+
+    case 'log':
+      display.value += 'Math.log10(';
+      break;
+
+    case 'In':
+      display.value += 'Math.log(';
+      break;
+
+    case 'e':
+      display.value += 'Math.E';
+      break;
+
+    case 'DEG':
+      isDegree = true;
+      break;
+
+    case 'RAD':
+      isDegree = false;
+      break;
+
+    default:
+      display.value += value;
+  }
+}
+
+/* ========= CALCULATE (SMART) ========= */
+function calculate() {
+  let exp = display.value;
+  if (!exp) return;
+
+  exp = exp.replace(/[\+\-\*\/\.]+$/, '');
+
+  let open = (exp.match(/\(/g) || []).length;
+  let close = (exp.match(/\)/g) || []).length;
+  exp += ')'.repeat(open - close);
+
+  try {
+    let result = eval(exp);
+    if (!isFinite(result)) return;
+    display.value = Number(result.toFixed(10));
+  } catch {
+    // silent fail = smart behavior
+  }
+}
+
+/* ========= UTILITIES ========= */
+function clearDisplay() {
+  display.value = '';
+  document.getElementById("preview").textContent = '';
+}
+
+function deleteLast() {
+  display.value = display.value.slice(0, -1);
+  updatePreview();
+}
+
+
+
+function factorial(n) {
+  n = parseInt(n);
+  if (n < 0 || isNaN(n)) return '';
+  let f = 1;
+  for (let i = 1; i <= n; i++) f *= i;
+  return f;
+}
+
+/* ========= DEGREE HELPERS ========= */
+function degToRad(x) {
+  return x * Math.PI / 180;
+}
+function degSin(x) {
+  return Math.sin(degToRad(x));
+}
+function degCos(x) {
+  return Math.cos(degToRad(x));
+}
+function degTan(x) {
+  return Math.tan(degToRad(x));
+}
+
+
+document.addEventListener("keydown", function (e) {
+
+  const key = e.key;
+
+  // Numbers
+  if (!isNaN(key)) {
+    press(key);
+    return;
+  }
+
+  // Basic operators
+  if (['+', '-', '*', '/', '.'].includes(key)) {
+    press(key);
+    return;
+  }
+
+  // Enter = equals
+  if (key === 'Enter') {
+    e.preventDefault();
+    calculate();
+    return;
+  }
+
+  // Backspace = delete
+  if (key === 'Backspace') {
+    deleteLast();
+    return;
+  }
+
+  // Escape = clear
+  if (key === 'Escape') {
+    clearDisplay();
+    return;
+  }
+
+  // Brackets
+  if (key === '(' || key === ')') {
+    press(key);
+    return;
+  }
+
+  // Power
+  if (key === '^') {
+    press('^');
+    return;
+  }
+
+});
+
+
+if (key.toLowerCase() === 's') press('sin');
+if (key.toLowerCase() === 'c') press('cos');
+if (key.toLowerCase() === 't') press('tan');
+if (key.toLowerCase() === 'l') press('log');
+if (key.toLowerCase() === 'r') press('√');
+
+
+
+function updatePreview() {
+  const preview = document.getElementById("preview");
+  let exp = display.value;
+
+  if (!exp) {
+    preview.textContent = '';
+    return;
+  }
+
+  // remove trailing operators
+  exp = exp.replace(/[\+\-\*\/\.]+$/, '');
+
+  // auto-close brackets
+  let open = (exp.match(/\(/g) || []).length;
+  let close = (exp.match(/\)/g) || []).length;
+  exp += ')'.repeat(open - close);
+
+  try {
+    let result = eval(exp);
+    if (!isFinite(result)) return;
+
+    preview.textContent = '= ' + Number(result.toFixed(6));
+  } catch {
+    // silent = smart
+  }
+}
+
+updatePreview();
+
+
+
+
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+case '√':
+      display.value += 'Math.sqrt(';
+      break;
+
+    case '∛':
+      display.value += 'Math.cbrt(';
+      break;
+
+    case 'x!':
+      display.value = factorial(display.value);
+      break;
+
+    case '^':
+      display.value += '**';
+      break;
+
+    case 'cos':
+      display.value += isDegree ? 'degCos(' : 'Math.cos(';
+      break;
+
+    case 'sin':
+      display.value += isDegree ? 'degSin(' : 'Math.sin(';
+      break;
+
+    case 'tan':
+      display.value += isDegree ? 'degTan(' : 'Math.tan(';
+      break;
+
+    case 'log':
+      display.value += 'Math.log10(';
+      break;
+
+    case 'In':
+      display.value += 'Math.log(';
+      break;
+
+    case 'e':
+      display.value += 'Math.E';
+      break;
+
+    case 'DEG':
+      isDegree = true;
+      break;
+
+    case 'RAD':
+      isDegree = false;
+      break;
+
+    default:
+      display.value += value;
+  }
+}
+
+/* ========= CALCULATE (SMART) ========= */
+function calculate() {
+  let exp = display.value;
+  if (!exp) return;
+
+  exp = exp.replace(/[\+\-\*\/\.]+$/, '');
+
+  let open = (exp.match(/\(/g) || []).length;
+  let close = (exp.match(/\)/g) || []).length;
+  exp += ')'.repeat(open - close);
+
+  try {
+    let result = eval(exp);
+    if (!isFinite(result)) return;
+    display.value = Number(result.toFixed(10));
+  } catch {
+    // silent fail = smart behavior
+  }
+}
+
+/* ========= UTILITIES ========= */
+function clearDisplay() {
+  display.value = '';
+}
+
+function deleteLast() {
+  display.value = display.value.slice(0, -1);
+}
+
+function factorial(n) {
+  n = parseInt(n);
+  if (n < 0 || isNaN(n)) return '';
+  let f = 1;
+  for (let i = 1; i <= n; i++) f *= i;
+  return f;
+}
+
+/* ========= DEGREE HELPERS ========= */
+function degToRad(x) {
+  return x * Math.PI / 180;
+}
+function degSin(x) {
+  return Math.sin(degToRad(x));
+}
+function degCos(x) {
+  return Math.cos(degToRad(x));
+}
+function degTan(x) {
+  return Math.tan(degToRad(x));
+}
+</script>
